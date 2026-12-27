@@ -1,7 +1,14 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
+import {
+  ajouterAuPanier,
+  changerQuantite,
+  nombreArticles,
+  quantiteDans,
+  retirerDuPanier,
+  totalPanier,
+} from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -95,7 +102,27 @@ function afficherCatalogue(): void {
 // 4. Le panier
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
+
   li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const diminuer = document.createElement("button");
+  diminuer.type = "button";
+  diminuer.textContent = "-";
+  diminuer.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const augmenter = document.createElement("button");
+  augmenter.type = "button";
+  augmenter.textContent = "+";
+  augmenter.disabled = ligne.quantite >= ligne.produit.stock;
+  augmenter.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+    afficherCatalogue();
+  });
 
   const retirer = document.createElement("button");
   retirer.type = "button";
@@ -106,7 +133,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherCatalogue();
   });
 
-  li.append(retirer);
+  li.append(diminuer, augmenter, retirer);
   return li;
 }
 
