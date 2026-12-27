@@ -15,15 +15,23 @@
     <main class="page">
       <section>
         <div class="filtres">
-          <input id="recherche" type="search" placeholder="Rechercher un produit" />
-          <select id="filtre-categorie">
-            <option value="toutes">Toutes les catégories</option>
-            <option value="vetements">Vêtements</option>
-            <option value="chaussures">Chaussures</option>
-            <option value="accessoires">Accessoires</option>
-            <option value="maison">Maison</option>
-          </select>
-        </div>
+  <input id="recherche" type="search" placeholder="Rechercher un produit" />
+
+  <select id="filtre-categorie">
+    <option value="toutes">Toutes les catégories</option>
+    <option value="vetements">Vêtements</option>
+    <option value="chaussures">Chaussures</option>
+    <option value="accessoires">Accessoires</option>
+    <option value="maison">Maison</option>
+  </select>
+
+  <select id="tri">
+    <option value="aucun">Aucun tri</option>
+    <option value="prix-croissant">Prix croissant</option>
+    <option value="prix-decroissant">Prix décroissant</option>
+    <option value="nom">Nom (A à Z)</option>
+  </select>
+</div>
         <div id="catalogue" class="grille"></div>
       </section>
 
@@ -38,7 +46,28 @@
 
           <ul id="lignes-panier"></ul>
 
-          <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+          
+<form id="form-promo">
+  <label for="code-promo">Code promo :</label>
+  <input
+    id="code-promo"
+    type="text"
+    placeholder="Entrez votre code promo"
+  />
+  <button type="submit">Appliquer</button>
+</form>
+
+<p id="message-promo"></p>
+
+<div class="resume-commande">
+  <p>Sous-total : <strong id="sous-total">0 F CFA</strong></p>
+  <p>Remise : <strong id="remise">0 F CFA</strong></p>
+  <p>Livraison : <strong id="livraison">0 F CFA</strong></p>
+  <p class="total">
+    Total : <strong id="total">0 F CFA</strong>
+  </p>
+</div>
+
      </aside>
     </main>
 
