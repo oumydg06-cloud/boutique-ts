@@ -1,5 +1,5 @@
 
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Resume } from "./types.ts";
 
 // Ces fonctions ne modifient jamais le tableau reçu.
 
@@ -59,3 +59,44 @@ export function nombreArticles(panier: LignePanier[]): number {
 export function totalPanier(panier: LignePanier[]): number {
   return panier.reduce((total, ligne) => total + ligne.produit.prix * ligne.quantite, 0);
 }
+// Constantes pour le code promo et la livraison
+export const CODE_PROMO = "TERANGA10";
+export const TAUX_REMISE = 0.10;
+export const SEUIL_LIVRAISON_GRATUITE = 30000;
+export const FRAIS_LIVRAISON = 2000;
+
+// Vérifier si le code promo est correct
+export function codeValide(code: string): boolean {
+  return code.trim().toUpperCase() === CODE_PROMO;
+}
+
+// Calculer le résumé de la commande
+export function resumeCommande(
+  panier: LignePanier[],
+  code: string,
+): Resume {
+  const sousTotal = totalPanier(panier);
+
+  let remise = 0;
+
+  if (codeValide(code)) {
+    remise = Math.round(sousTotal * TAUX_REMISE);
+  }
+
+  const montantApresRemise = sousTotal - remise;
+
+  let livraison = 0;
+
+  if (panier.length > 0 && montantApresRemise < SEUIL_LIVRAISON_GRATUITE) {
+    livraison = FRAIS_LIVRAISON;
+  }
+
+  const total = montantApresRemise + livraison;
+
+  return {
+    sousTotal,
+    remise,
+    livraison,
+    total,
+  };
+} 
