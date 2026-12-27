@@ -1,5 +1,6 @@
 
 import type { LignePanier, Produit, Resume } from "./types.ts";
+import { catalogue } from "./catalogue.ts";
 
 // Ces fonctions ne modifient jamais le tableau reçu.
 
@@ -100,3 +101,65 @@ export function resumeCommande(
     total,
   };
 } 
+
+// Transformer le panier en texte JSON pour le sauvegarder
+export function panierVersTexte(panier: LignePanier[]): string {
+  const donnees = panier.map((ligne) => ({
+    id: ligne.produit.id,
+    quantite: ligne.quantite,
+  }));
+
+  return JSON.stringify(donnees);
+}
+
+// Récupérer le panier à partir du texte JSON
+export function texteVersPanier(texte: string): LignePanier[] {
+  try {
+    const donnees: unknown = JSON.parse(texte);
+
+    if (!Array.isArray(donnees)) {
+      return [];
+    }
+
+    const panier: LignePanier[] = [];
+
+    for (const element of donnees) {
+      if (typeof element !== "object" || element === null) {
+        continue;
+      }
+
+      if (!("id" in element) || !("quantite" in element)) {
+        continue;
+      }
+
+      const id = element.id;
+      const quantite = element.quantite;
+
+      if (
+        typeof id !== "number" ||
+        !Number.isInteger(id) ||
+        typeof quantite !== "number" ||
+        !Number.isInteger(quantite) ||
+        quantite <= 0
+      ) {
+        continue;
+      }
+
+      const produit = catalogue.find((p) => p.id === id);
+
+      if (!produit || quantite > produit.stock) {
+        continue;
+      }
+
+      if (panier.some((ligne) => ligne.produit.id === id)) {
+        continue;
+      }
+
+      panier.push({ produit, quantite });
+    }
+
+    return panier;
+  } catch {
+    return [];
+  }
+}

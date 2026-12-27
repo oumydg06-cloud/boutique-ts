@@ -9,6 +9,8 @@ import {
   retirerDuPanier,
   resumeCommande,
   codeValide,
+  panierVersTexte,
+  texteVersPanier,
 } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 
@@ -39,7 +41,13 @@ const messagePanierVide = trouver<HTMLParagraphElement>("#message-panier-vide");
 const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 
 // 2. L'état de l'application : le contenu du panier
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+const panierSauvegarde = localStorage.getItem(CLE_PANIER);
+
+let panier: LignePanier[] = panierSauvegarde
+  ? texteVersPanier(panierSauvegarde)
+  : [];
 let codePromo = "";
 
 // 3. Le catalogue
@@ -155,6 +163,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 function afficherPanier(): void {
+  sauvegarderPanier();
   listePanier.replaceChildren(...panier.map(creerLignePanier));
 
   compteur.textContent = String(nombreArticles(panier));
@@ -196,6 +205,9 @@ formulairePromo.addEventListener("submit", (event) => {
 
   afficherPanier();
 });
+function sauvegarderPanier(): void {
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
+}
 afficherCatalogue();
 afficherPanier();
 boutonViderPanier.addEventListener("click", () => {
