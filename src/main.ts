@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles, quantiteDans, retirerDuPanier, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -26,6 +26,7 @@ const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 let panier: LignePanier[] = [];
 
 // 3. Le catalogue
+
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
   carte.className = "carte";
@@ -37,22 +38,40 @@ function creerCarte(produit: Produit): HTMLElement {
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
 
+  const stock = document.createElement("p");
+  const quantite = quantiteDans(panier, produit.id);
+  const reste = produit.stock - quantite;
+
   const bouton = document.createElement("button");
   bouton.type = "button";
+
   if (produit.stock === 0) {
+    stock.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste === 0) {
+    stock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
   } else {
+    if (reste <= 3) {
+      stock.textContent = `Plus que ${reste} disponible(s)`;
+    } else {
+      stock.textContent = `En stock : ${reste}`;
+    }
+
     bouton.textContent = "Ajouter au panier";
     bouton.addEventListener("click", () => {
       panier = ajouterAuPanier(panier, produit);
       afficherPanier();
+      afficherCatalogue();
     });
   }
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, stock, bouton);
   return carte;
 }
+
 
 function produitsAffiches(): Produit[] {
   const texte = champRecherche.value.trim().toLowerCase();
@@ -84,6 +103,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   retirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
+    afficherCatalogue();
   });
 
   li.append(retirer);
@@ -113,7 +133,8 @@ boutonViderPanier.addEventListener("click", () => {
   const confirmation = confirm("Voulez-vous vraiment vider le panier ?");
 
   if (confirmation) {
-    panier = [];
-    afficherPanier();
-  }
+  panier = [];
+  afficherPanier();
+  afficherCatalogue();
+}
 });
