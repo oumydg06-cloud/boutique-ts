@@ -15,15 +15,23 @@
     <main class="page">
       <section>
         <div class="filtres">
-          <input id="recherche" type="search" placeholder="Rechercher un produit" />
-          <select id="filtre-categorie">
-            <option value="toutes">Toutes les catégories</option>
-            <option value="vetements">Vêtements</option>
-            <option value="chaussures">Chaussures</option>
-            <option value="accessoires">Accessoires</option>
-            <option value="maison">Maison</option>
-          </select>
-        </div>
+  <input id="recherche" type="search" placeholder="Rechercher un produit" />
+
+  <select id="filtre-categorie">
+    <option value="toutes">Toutes les catégories</option>
+    <option value="vetements">Vêtements</option>
+    <option value="chaussures">Chaussures</option>
+    <option value="accessoires">Accessoires</option>
+    <option value="maison">Maison</option>
+  </select>
+
+  <select id="tri">
+    <option value="aucun">Aucun tri</option>
+    <option value="prix-croissant">Prix croissant</option>
+    <option value="prix-decroissant">Prix décroissant</option>
+    <option value="nom">Nom (A à Z)</option>
+  </select>
+</div>
         <div id="catalogue" class="grille"></div>
       </section>
 

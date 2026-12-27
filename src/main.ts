@@ -1,5 +1,5 @@
 import "./style.css";
-import { catalogue } from "./catalogue.ts";
+import { catalogue, estTri, trierProduits } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
 import {
   ajouterAuPanier,
@@ -9,7 +9,7 @@ import {
   retirerDuPanier,
   totalPanier,
 } from "./panier.ts";
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Tri } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -26,6 +26,7 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const selectTri = trouver<HTMLSelectElement>("#tri");
 const messagePanierVide = trouver<HTMLParagraphElement>("#message-panier-vide");
 const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 
@@ -83,11 +84,18 @@ function creerCarte(produit: Produit): HTMLElement {
 function produitsAffiches(): Produit[] {
   const texte = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
-  return catalogue.filter((p) => {
+
+  const produitsFiltres = catalogue.filter((p) => {
     const bonneCategorie = categorie === "toutes" || p.categorie === categorie;
     const bonNom = p.nom.toLowerCase().includes(texte);
+
     return bonneCategorie && bonNom;
   });
+
+  const valeurTri = selectTri.value;
+  const tri: Tri = estTri(valeurTri) ? valeurTri : "aucun";
+
+  return trierProduits(produitsFiltres, tri);
 }
 
 function afficherCatalogue(): void {
@@ -153,6 +161,7 @@ function afficherPanier(): void {
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+selectTri.addEventListener("change", afficherCatalogue);
 
 afficherCatalogue();
 afficherPanier();
