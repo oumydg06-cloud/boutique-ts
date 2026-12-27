@@ -19,6 +19,8 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const messagePanierVide = trouver<HTMLParagraphElement>("#message-panier-vide");
+const boutonViderPanier = trouver<HTMLButtonElement>("#vider-panier");
 
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
@@ -90,9 +92,16 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
+
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+
+  const panierVide = panier.length === 0;
+
+  messagePanierVide.hidden = !panierVide;
+  boutonViderPanier.disabled = panierVide;
 }
+
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
 champRecherche.addEventListener("input", afficherCatalogue);
@@ -100,3 +109,11 @@ filtreCategorie.addEventListener("change", afficherCatalogue);
 
 afficherCatalogue();
 afficherPanier();
+boutonViderPanier.addEventListener("click", () => {
+  const confirmation = confirm("Voulez-vous vraiment vider le panier ?");
+
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+  }
+});
